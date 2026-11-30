@@ -232,6 +232,10 @@ Term dates, registration phases, deadlines, holidays, and the finals schedule co
 
 The API serves calendar data as JSON only: `GET /api/terms` adds each term's phase and dates, `GET /api/calendar/:term` returns its registration phases, holidays, deadlines, and finals week, and section payloads (generate, search, CRN lookup) carry an optional `final`. Deadline titles for calendar events come from the same wording rules that sort deadlines into kinds (`classifyDeadline` in `calendar/term.go`), so the rules live in one place. The Statistics tab reads `GET /api/stats/courses` (picker list and the grade data's first and last term), `GET /api/stats/course/:subject/:number`, and `GET /api/stats/section/:term/:crn`; they return 503 until the grade import job has built the stats index, which the scrape and calendar jobs rebuild since it keys grade rows on Banner's sections. GPA always comes from summed grade counts, and a scope shows its metric and distribution only with 10 grades behind it (`grades.MinReportable`: letter grades for GPA, non-W grades for a pass rate). Calendar export is an `.ics` file built in the browser (`lib/ics.ts`); there are no hosted feeds, so nothing on the server has to track subscribers or stay in sync with a schedule the server never stores.
 
+## Usage Analytics
+
+Usage questions are answered from the production SQLite DB (`ssh hetz`, `~/schedule-optimizer/backend/data/schedule.db`, opened with `sqlite3 -readonly`): `events` (visits, tab switches, exports, finals view; vocabulary in `internal/api/events.go`), `generation_logs` (with `preferences`), `search_logs`, and `feedback`. Don't use nginx or service logs for this. `tab` fires only on a tab change, so a visit that reopens a persisted tab records no `tab` event.
+
 ## Environment Variables
 
 ```bash
